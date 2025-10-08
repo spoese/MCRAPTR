@@ -1,0 +1,106 @@
+---
+output: github_document
+---
+
+<!-- README.md is generated from README.Rmd. Please edit that file -->
+
+```{r, include = FALSE}
+knitr::opts_chunk$set(
+  collapse = TRUE,
+  comment = "#>",
+  fig.path = "man/figures/README-",
+  out.width = "100%"
+)
+```
+
+# mcraptr
+
+<!-- badges: start -->
+<!-- badges: end -->
+
+The goal of mcraptr is to allow research analysts in the Office of
+Institutional Reasearch and Effectiveness at Montgomery College to have access
+to a suite of functions that are used regularly by said analysts.
+
+## Installation
+
+You can install the development version of mcraptr from [GitHub](https://github.com/) with:
+
+``` r
+# install.packages("pak")
+pak::pak("spoese/mcraptr")
+```
+
+## Example
+
+This is a basic example which shows you how to find retention rates for a
+group of students:
+
+```{r example}
+library(mcraptr)
+
+students <- data.frame(
+  pidm = c(
+    12345,
+    23456,
+    34567,
+    45678,
+    56789,
+    12345,
+    34567,
+    45678,
+    23456,
+    67890
+  ),
+  term_code = c(
+    202420,
+    202420,
+    202420,
+    202420,
+    202420,
+    202520,
+    202520,
+    202520,
+    202530,
+    202620
+  ),
+  student_type = c(
+    "New",
+    "Continuing",
+    "New",
+    "New",
+    "Continuing",
+    "Continuing",
+    "Continuing",
+    "Continuing",
+    "Continuing",
+    "New"
+  )
+)
+
+ret_students <- retention(
+  students,
+  first_semester = 202420,
+  next_semester = 202520
+)
+ret_students
+```
+
+To determine actual retention rates, simply take the average of the Retained 
+column.
+
+```{r}
+mean(ret_students$Retained)
+```
+
+A common task is to take a list of students and only find whether **new**
+students were retained. Since `retention` returns the same columns as the
+input object, you can filter afterwards without losing the information needed
+when applying the function itself.
+
+```{r}
+ret_students |>
+  dplyr::filter(student_type == "New") |>
+  dplyr::pull(Retained) |>
+  mean()
+```
